@@ -89,7 +89,7 @@ cor_plot1 <- generate_corr_analysis(data = subset(plot_data , select =c(-sample)
                                    categorical_vars =var.fact ,
                                    plot.title = "Correlation test on all covariates" )
 message("PCA analysis...")
-pcs_obj <- prcomp(t(expr_mat), rank. = 10)
+pcs_obj <- prcomp(t(expr_mat))
 PCs <- as.data.frame(pcs_obj$x)
 
 plot_data <- cbind.data.frame(plot_data , PCs)
@@ -128,7 +128,7 @@ for (i in 1:10) {
 textMatrix_cor = paste(signif(cor_, 2), "\n(",signif(cor_pval, 1), ")", sep = "")
 dim(textMatrix_cor) = dim(cor_)
 
-pdf(file = paste0(OutPrefix , ".PCA.pdf"),width = 10,height = 10)
+pdf(file = paste0(OutPrefix , ".PCA.pdf"),width = 15,height = 15)
 
 print(cor_plot1$plot)
 
