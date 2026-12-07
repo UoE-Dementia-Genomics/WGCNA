@@ -15,9 +15,10 @@ expr_file=./methylation.rds   #Methylation matrix in rds format or expression ma
 pheno_file=./phenotype.csv
 var_cat=Sex,Plate
 var_num=Age,PMI
+nPC=10
 OutPrefix=./Cohort1
 
 ScriptDir=./WGCNA
 ##########################################################################
 
-Rscript "$ScriptDir"/R/DataOutlierChecking.R "$ScriptDir" "$expr_file" "$pheno_file" "$var_cat" "$var_num" "$OutPrefix"
+Rscript "$ScriptDir"/R/DataOutlierChecking.R "$ScriptDir" "$expr_file" "$pheno_file" "$var_cat" "$var_num" "$nPC" "$OutPrefix"

@@ -169,7 +169,7 @@ generate_corr_analysis <- function(data,
   )
   
   # 5. Generate Plot
-  gg_plot <- ggcorrplot(M, 
+  gg_plot <- suppressWarnings(ggcorrplot(M, 
                         method = "square", 
                         type = "full", 
                         lab = FALSE, 
@@ -181,7 +181,7 @@ generate_corr_analysis <- function(data,
               aes(x = Var1, y = Var2, label = Label), 
               size = 3, 
               inherit.aes = FALSE) + 
-    theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+    theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)))
   
   # 6. Create Output Dataframe (Non-Redundant)
   ut_index <- upper.tri(M, diag = FALSE)
