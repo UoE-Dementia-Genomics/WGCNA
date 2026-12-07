@@ -6,13 +6,15 @@ expr.file <- trimws(args[2])
 pheno.file <- trimws(args[3])
 var.fact <- trimws(args[4])
 var.num <- trimws(args[5])
-OutPrefix <- trimws(args[6])
+nPC <- as.numeric(trimws(args[6]))
+OutPrefix <- trimws(args[7])
 
 message("Input arguments:")
 message("        Methylatio/Expression data file: ", expr.file)
 message("        Phenotype file: ", pheno.file)
 message("        Numeric variables: ", var.num)
 message("        Categorical variables: ", var.fact)
+message("        Number of principal components: ", nPC)
 message("        Output files prefix: ", OutPrefix)
 cat("\n")
 
@@ -89,7 +91,7 @@ cor_plot1 <- generate_corr_analysis(data = subset(plot_data , select =c(-sample)
                                    categorical_vars =var.fact ,
                                    plot.title = "Correlation test on all covariates" )
 message("PCA analysis...")
-pcs_obj <- prcomp(t(expr_mat))
+pcs_obj <- prcomp(t(expr_mat), rank.=nPC)
 PCs <- as.data.frame(pcs_obj$x)
 
 plot_data <- cbind.data.frame(plot_data , PCs)
@@ -99,7 +101,7 @@ plot_data$PC2_z <- scale(PCs$PC2)
 plot_data$Outliers.PC.ZScore <- (abs(plot_data$PC1_z) > 3 | abs(plot_data$PC2_z) > 3)
 
 plot_data$AveExpr <- colMeans(expr_mat , na.rm = T)
-PC.PVar <- round(summary(pcs_obj)$importance[2,1:10]*100,digits = 2)
+PC.PVar <- round(summary(pcs_obj)$importance[2,1:nPC]*100,digits = 2)
 
 all_var = c(var.fact , var.num)
 
@@ -107,13 +109,13 @@ cor_plot2 <- generate_corr_analysis(data = subset(plot_data , select =c(-sample,
                                    categorical_vars =var.fact ,
                                    plot.title = "Correlation test on all covariates" )
 
-cor_ <- cor_plot2$cor.mat[paste0("PC",c(1:10)),all_var]
-cor_pval <- cor_plot2$p.mat[paste0("PC",c(1:10)),all_var]
-impact_val <- matrix(data = NA,nrow =10,ncol = length(all_var) )
+cor_ <- cor_plot2$cor.mat[paste0("PC",c(1:nPC)),all_var]
+cor_pval <- cor_plot2$p.mat[paste0("PC",c(1:nPC)),all_var]
+impact_val <- matrix(data = NA,nrow =nPC,ncol = length(all_var) )
 colnames(impact_val) <- all_var
-rownames(impact_val) <- colnames(PCs)[1:10]
+rownames(impact_val) <- colnames(PCs)[1:nPC]
 
-for (i in 1:10) {
+for (i in 1:nPC) {
   for (j in 1:length(all_var)) {
     var_ <- all_var[j]
     
@@ -128,14 +130,14 @@ for (i in 1:10) {
 textMatrix_cor = paste(signif(cor_, 2), "\n(",signif(cor_pval, 1), ")", sep = "")
 dim(textMatrix_cor) = dim(cor_)
 
-pdf(file = paste0(OutPrefix , ".PCA.pdf"),width = 15,height = 15)
+pdf(file = paste0(OutPrefix , ".PCA.pdf"),width = length(c(var.fact,var.num)),height = length(c(var.fact,var.num)))
 
 print(cor_plot1$plot)
 
 par(mar = c(12, 8,3, 3))
 labeledHeatmap(Matrix = cor_,
                xLabels = colnames(cor_),
-               yLabels = paste0(rownames(cor_),"(",PC.PVar[1:10],"%)"),
+               yLabels = paste0(rownames(cor_),"(",PC.PVar[1:nPC],"%)"),
                ySymbols = rownames(cor_),
                colorLabels = FALSE,
                colors = blueWhiteRed(50),
@@ -151,7 +153,7 @@ dim(textMatrix_imp) = dim(cor_)
 par(mar = c(12, 8,3, 3))
 labeledHeatmap(Matrix = cor_,
                xLabels = colnames(cor_),
-               yLabels = paste0(rownames(cor_),"(",PC.PVar[1:10],"%)"),
+               yLabels = paste0(rownames(cor_),"(",PC.PVar[1:nPC],"%)"),
                ySymbols = rownames(cor_),
                colorLabels = FALSE,
                colors = blueWhiteRed(50),
