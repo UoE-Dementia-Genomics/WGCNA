@@ -74,11 +74,12 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
   
   if (use.lm) {
     if (all(is.na(cofounders))) {
-      design <- model.matrix(as.formula(paste0("~", trait)), data = metadata)
+      lm_formula <- paste0("~", trait)
     } else {
-      design <- model.matrix(as.formula(paste0("~", trait, "+", paste(cofounders, collapse = "+"))), data = metadata)
+      lm_formula <- paste0("~", trait, "+", paste(cofounders, collapse = "+"))
     }
-    
+    message("---> Uisng linear regression: ", lm_formula)
+    design <- model.matrix(as.formula(lm_formula), data = metadata)
     expr.lm <- expr.mat[, rownames(design), drop = F]
     fit <- lmFit(expr.lm, design)
     fit <- eBayes(fit,robust = T)
@@ -94,6 +95,7 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
       cor_method <- "spearman"
     else
       cor_method <- "pearson"
+    message("---> Uisng correlation test: ", cor_method)
     geneTraitSignificance <- as.data.frame(WGCNA::cor(t(expr.mat), as.numeric(metadata[, trait]), method = cor_method, use = "pairwise.complete.obs"))
     GSPvalue <- as.data.frame(corPvalueStudent(as.matrix(geneTraitSignificance), nSamples))
     GSPvalue.adj <- apply(GSPvalue, 2, function(x) { p.adjust(x, method = p.adjust.method) })
