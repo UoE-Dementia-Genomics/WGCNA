@@ -89,7 +89,7 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
     GS_raw <- abs(adjusted_betas)
     geneTraitSignificance <- (GS_raw - min(GS_raw, na.rm = T)) / (max(GS_raw, na.rm = T) - min(GS_raw, na.rm = T))
     GSPvalue <- fit$p.value[, trait_column_name, drop = F]
-    GSPvalue.adj <- apply(GSPvalue, 2, function(x) { p.adjust(x, method = p.adjust.method) })
+    
   } else {
     if(categorical.trait)
       cor_method <- "spearman"
@@ -98,7 +98,7 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
     message("---> Uisng correlation test: ", cor_method)
     geneTraitSignificance <- as.data.frame(WGCNA::cor(t(expr.mat), as.numeric(metadata[, trait]), method = cor_method, use = "pairwise.complete.obs"))
     GSPvalue <- as.data.frame(corPvalueStudent(as.matrix(geneTraitSignificance), nSamples))
-    GSPvalue.adj <- apply(GSPvalue, 2, function(x) { p.adjust(x, method = p.adjust.method) })
+    
   }
   
   
@@ -123,7 +123,7 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
       MM.Padj = MMPvalue.adj[moduleGenes, modules[i]],
       GS = abs(geneTraitSignificance[moduleGenes, 1]),
       GS.Pval = GSPvalue[moduleGenes, 1],
-      GS.Padj = GSPvalue.adj[moduleGenes, 1]
+      GS.Padj = p.adjust(GSPvalue[moduleGenes, 1], method = p.adjust.method)
     )
     c <- cor.test(plot.data$MM, plot.data$GS, method = "pearson")
     

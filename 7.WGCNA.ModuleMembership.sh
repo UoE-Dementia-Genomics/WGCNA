@@ -22,7 +22,7 @@
 # Covariates_cat:               Categorical Covariates you need to add to the lm model in GS calculation (leave empty "" or "NA" if none)
 # GS_legend_pvalue:             All genes/probes with GS P-value smaller than this threshold will be shown in different color in module membership scatter plots.
 # GS_label_pvalue:              The genes/probes with GS P-value smaller than this threshold will be labeled by gene/probe IDs in module membership scatter plots.
-# Adjusted_pvalue_method:       The method to adjust Module Membership (MM) and GS P-values based on number of genes (all genes for GS and genes inside each module for MM).
+# Adjusted_pvalue_method:       # Adjusted_pvalue_method:       The method to adjust Module Membership (MM) and GS P-values based on the number of genes inside each module.
 # modules:                      The selected module (separated by comma) for this analysis. Set it to 'all' if you need to run the analysis on all modules in the Net_file.
 # SoftPow:                      The soft power threshold (will be used for calculating Module Eigengenes (MEs))
 # out_prefix:                   Output files prefix (can include path. The directory will be created)
