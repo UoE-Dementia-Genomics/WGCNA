@@ -52,9 +52,9 @@ In this step, `7.WGCNA.ModuleMembership.sh` can be used to calculate Module Memb
 
 The plot can highlight genes/CpGs significantly associated with the trait based on a user-defined p-value threshold (`GS_legend_pvalue`). It can also label the most significant genes/CpGs using a separate threshold (`GS_label_pvalue`).
 
-For categorical traits, the script uses `limma::lmFit()` and a linear model to calculate GS values.
+User can set `Use_lm` to `yes` to use `limma::lmFit()` and a linear model to calculate GS values.
 
-You can optionally adjust for confounders by specifying `Cofounders_num` for numeric confounders and `Cofounders_cat` for categorical confounders.
+You can optionally adjust for confounders by specifying `Cofounders_num` for numeric confounders and `Cofounders_cat` when `Use_lm=yes`. If `Use_lm=no`, a correlation tes (Pearson and Spearman for numeric and categorical Trait, respectively) will be used to calculate GS values.
 
 A `csv` file will be saved for each module, containing MM and GS values along with their corresponding p-values. These files can be used to identify hub genes/CpGs within the modules for downstream analyses.
 

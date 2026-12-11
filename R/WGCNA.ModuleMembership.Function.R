@@ -90,7 +90,11 @@ Module.Membership.Plot <- function(net.colors, expr.mat, metadata, trait, catego
     GSPvalue <- fit$p.value[, trait_column_name, drop = F]
     GSPvalue.adj <- apply(GSPvalue, 2, function(x) { p.adjust(x, method = p.adjust.method) })
   } else {
-    geneTraitSignificance <- as.data.frame(WGCNA::cor(t(expr.mat), as.numeric(metadata[, trait]), method = "pearson", use = "pairwise.complete.obs"))
+    if(categorical.trait)
+      cor_method <- "spearman"
+    else
+      cor_method <- "pearson"
+    geneTraitSignificance <- as.data.frame(WGCNA::cor(t(expr.mat), as.numeric(metadata[, trait]), method = cor_method, use = "pairwise.complete.obs"))
     GSPvalue <- as.data.frame(corPvalueStudent(as.matrix(geneTraitSignificance), nSamples))
     GSPvalue.adj <- apply(GSPvalue, 2, function(x) { p.adjust(x, method = p.adjust.method) })
   }
