@@ -20,6 +20,11 @@ message("      Gene significance threshold for selecting hub genes: " , GS)
 message("      Gene significance P-value threshold threshold for selecting hub genes: " , GS_pval)
 message("      Output files prefix: " , out_prefix)
 #############################################################################
+
+N_min <- 10
+N_max <- 500
+p.adj.meth <- "BH"
+
 message("")
 
 if(!(ID_type %in% c("entrz","symbol","cpg","enseble"))){
@@ -96,6 +101,21 @@ if(methylation){
   go_results_MF <- go_results[(!is.na(go_results$ONTOLOGY)) & (go_results$ONTOLOGY == "MF"),]
   go_results_CC <- go_results[(!is.na(go_results$ONTOLOGY)) & (go_results$ONTOLOGY == "CC"),]
   
+  kegg_results <- kegg_results[(kegg_results$N <= N_max)&(kegg_results$N >= N_min),]
+  go_results_BP <- go_results_BP[(go_results_BP$N <= N_max)&(go_results_BP$N >= N_min),]
+  go_results_MF <- go_results_MF[(go_results_MF$N <= N_max)&(go_results_MF$N >= N_min),]
+  go_results_CC <- go_results_CC[(go_results_CC$N <= N_max)&(go_results_CC$N >= N_min),]
+  
+  kegg_results$FDR <- p.adjust(kegg_results$P.DE , method = p.adj.meth)
+  go_results_BP$FDR <- p.adjust(go_results_BP$P.DE , method = p.adj.meth)
+  go_results_MF$FDR <- p.adjust(go_results_MF$P.DE , method = p.adj.meth)
+  go_results_CC$FDR <- p.adjust(go_results_CC$P.DE , method = p.adj.meth)
+  
+  kegg_results <- kegg_results[order(kegg_results$P.DE , decreasing = F),]
+  go_results_BP <- go_results_BP[order(go_results_BP$P.DE , decreasing = F),]
+  go_results_MF <- go_results_MF[order(go_results_MF$P.DE , decreasing = F),]
+  go_results_CC <- go_results_CC[order(go_results_CC$P.DE , decreasing = F),]
+  
   message("      Generating plots...")
   plot.BP <- gometh_dotplot(gometh_res = go_results_BP , showCategory = 20,
                             plot.title = "Top 20 GO Biological Process enrichment results" )
@@ -153,12 +173,12 @@ if(!methylation){
       gene          = gene_list_entrez,
       OrgDb         = org.Hs.eg.db,
       ont           = "ALL",       # "BP" (Biological Process), "MF", "CC", or "ALL"
-      pAdjustMethod = "BH", 
+      pAdjustMethod = p.adj.meth, 
       universe = univers_list_entrez,     # Benjamini-Hochberg FDR correction
       pvalueCutoff  = 0.05,
       qvalueCutoff  = 0.2,
-      minGSSize = 10,
-      maxGSSize = 500,
+      minGSSize = N_min,
+      maxGSSize = N_max,
       readable      = TRUE,         # Converts Entrez IDs back to symbols in the output table
       pool = F
     )
@@ -169,10 +189,10 @@ if(!methylation){
       organism      = "hsa",       # "hsa" stands for Homo sapiens
       keyType = "kegg",
       pvalueCutoff = 0.05,
-      pAdjustMethod = "BH",
+      pAdjustMethod = p.adj.meth,
       universe = univers_list_entrez,
-      minGSSize = 10,
-      maxGSSize = 500,
+      minGSSize = N_min,
+      maxGSSize = N_max,
       qvalueCutoff = 0.2,
       use_internal_data = F   #FALSE: use latest online db. TRUE: use KEGG.db package
     )
