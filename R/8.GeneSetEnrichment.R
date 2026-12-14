@@ -117,11 +117,11 @@ if(methylation){
   go_results_CC <- go_results_CC[order(go_results_CC$P.DE , decreasing = F),]
   
   message("      Generating plots...")
-  plot.BP <- gometh_dotplot(gometh_res = go_results_BP , showCategory = 20,
+  plot.BP <- gometh_dotplot(gometh_res = go_results_BP , showCategory = 20,pval.cutoff = 0.05,
                             plot.title = "Top 20 GO Biological Process enrichment results" )
-  plot.MF <- gometh_dotplot(gometh_res = go_results_MF , showCategory = 20 ,
+  plot.MF <- gometh_dotplot(gometh_res = go_results_MF , showCategory = 20 ,pval.cutoff = 0.05,
                             plot.title = "Top 20 GO Molecular Function enrichment results")
-  plot.CC <- gometh_dotplot(gometh_res = go_results_CC , showCategory = 20,
+  plot.CC <- gometh_dotplot(gometh_res = go_results_CC , showCategory = 20,pval.cutoff = 0.05,
                             plot.title = "Top 20 GO Cellular Component enrichment results" )
   
   kegg_results$GeneRatio <- kegg_results$DE/length(gene_list)
